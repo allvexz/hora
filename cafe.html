@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hora do Café ☕</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #1a0a00;
+      font-family: 'Georgia', serif;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(120, 60, 10, 0.15) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(180, 100, 20, 0.1) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .card {
+      background: linear-gradient(145deg, #2c1503, #1a0a00);
+      border: 1px solid rgba(200, 140, 60, 0.3);
+      border-radius: 24px;
+      padding: 60px 70px;
+      text-align: center;
+      box-shadow:
+        0 0 60px rgba(180, 100, 20, 0.15),
+        0 20px 60px rgba(0,0,0,0.6),
+        inset 0 1px 0 rgba(255,200,100,0.1);
+      max-width: 480px;
+      width: 90vw;
+    }
+
+    .icon {
+      font-size: 80px;
+      display: block;
+      margin-bottom: 16px;
+      animation: steam 2s ease-in-out infinite;
+    }
+
+    @keyframes steam {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    h1 {
+      color: #f5c87a;
+      font-size: 1.9rem;
+      font-weight: normal;
+      letter-spacing: 0.03em;
+      margin-bottom: 10px;
+      text-shadow: 0 0 20px rgba(245, 200, 100, 0.4);
+    }
+
+    p.sub {
+      color: rgba(220, 170, 90, 0.7);
+      font-size: 0.95rem;
+      margin-bottom: 40px;
+      font-style: italic;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .btn-sim {
+      background: linear-gradient(135deg, #c87d2a, #f5a623);
+      color: #1a0a00;
+      border: none;
+      padding: 14px 40px;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 20px rgba(245, 166, 35, 0.4);
+      letter-spacing: 0.05em;
+    }
+
+    .btn-sim:hover {
+      transform: scale(1.07);
+      box-shadow: 0 6px 28px rgba(245, 166, 35, 0.6);
+    }
+
+    .btn-nao {
+      background: transparent;
+      color: rgba(180, 100, 60, 0.7);
+      border: 1px solid rgba(180, 100, 60, 0.3);
+      padding: 14px 40px;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      position: fixed;
+      transition: left 0.05s, top 0.05s;
+      letter-spacing: 0.05em;
+      user-select: none;
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 4, 0, 0.93);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      z-index: 999;
+    }
+
+    .overlay.show {
+      display: flex;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    .overlay-icon {
+      font-size: 100px;
+      margin-bottom: 24px;
+      animation: bounce 1s ease infinite alternate;
+    }
+
+    @keyframes bounce {
+      from { transform: translateY(0); }
+      to   { transform: translateY(-14px); }
+    }
+
+    .overlay h2 {
+      color: #f5c87a;
+      font-size: 2.2rem;
+      font-weight: normal;
+      text-shadow: 0 0 30px rgba(245, 200, 100, 0.5);
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .overlay p {
+      color: rgba(220, 170, 90, 0.7);
+      font-size: 1.05rem;
+      font-style: italic;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <span class="icon">☕</span>
+    <h1>Hora do Café!</h1>
+    <p class="sub">Uma pausa merece ser compartilhada...</p>
+    <div class="buttons">
+      <button class="btn-sim" onclick="abrirCafe()">Sim ✓</button>
+      <button class="btn-nao" id="btnNao">Não</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <span class="overlay-icon">☕</span>
+    <h2>Vamos tomar café! 🎉</h2>
+    <p>Boa escolha. Você merece essa pausa.</p>
+  </div>
+
+  <script>
+    const btn = document.getElementById('btnNao');
+    let mx = window.innerWidth / 2;
+    let my = window.innerHeight / 2;
+
+    btn.style.left = (window.innerWidth / 2 + 30) + 'px';
+    btn.style.top  = (window.innerHeight / 2 - 22) + 'px';
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX;
+      my = e.clientY;
+    });
+
+    btn.addEventListener('mouseenter', fugir);
+    btn.addEventListener('mousemove', fugir);
+
+    function fugir() {
+      const bw = btn.offsetWidth;
+      const bh = btn.offsetHeight;
+      const margin = 16;
+      const maxX = window.innerWidth  - bw  - margin;
+      const maxY = window.innerHeight - bh - margin;
+
+      let nx, ny, dist, tentativas = 0;
+      do {
+        nx = margin + Math.random() * (maxX - margin);
+        ny = margin + Math.random() * (maxY - margin);
+        dist = Math.hypot(nx - mx, ny - my);
+        tentativas++;
+      } while (dist < 220 && tentativas < 20);
+
+      btn.style.left = nx + 'px';
+      btn.style.top  = ny + 'px';
+    }
+
+    function abrirCafe() {
+      document.getElementById('overlay').classList.add('show');
+    }
+  </script>
+</body>
+</html>
